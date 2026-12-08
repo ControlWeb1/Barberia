@@ -3,7 +3,7 @@ const ASSETS = [
   './index.html',
   './logo.jpg',
   './fotoPortada.jpeg',
-  './foto1Barberia.jpeg',
+  './foto1barberia.jpeg',
   './fadeConDiseno.webp',
   './corteEjecutivo.avif'
 ];
