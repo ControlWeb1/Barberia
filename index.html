@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Barbería Kevin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400;600&family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --gold: #d4af37;
+            --dark: #0a0a0a;
+            --card-bg: rgba(18, 18, 18, 0.95);
+            --gris: #1f1f1f;
+            --rojo: #ff4d4d;
+            --verde: #25d366;
+            --azul: #3498db;
+            --violeta: #9b59b6;
+            --naranja: #e67e22;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: white;
+            font-family: 'Raleway', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-y: auto; 
+            padding: 80px 0 40px 0;
+            transition: background 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Fondo dinámico para la página principal puedo elegir cualquier imagen */
+        .bg-active {
+            background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('fotoPortada.jpeg');
+        }
+
+        .cinzel { font-family: 'Cinzel', serif; }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background-color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            transition: opacity 0.6s ease;
+        }
+
+        .clipper-icon {
+            width: 100px;
+            height: 100px;
+            fill: var(--gold);
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5));
+            cursor: pointer;
+        }
+
+        #main-content {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 440px;
+            width: 92%;
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 28px;
+            backdrop-filter: blur(12px);
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin: auto;
+        }
+
+        /* Galería */
+        .gallery-container {
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            aspect-ratio: 1 / 1;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .corte-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            display: block;
+        }
+
+        @media (hover: hover) {
+            .gallery-container:hover .corte-img { transform: scale(1.15); }
+            .gallery-container:hover {
+                box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+                border-color: var(--gold);
+            }
+        }
+
+        .social-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            color: var(--gold);
+            padding: 0.8rem;
+            border-radius: 50%;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Formulario e Inputs Copia (New Style Maxima) */
+        label { display: block; margin-top: 15px; font-size: 0.85rem; color: #ccc; text-align: left; }
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--gold);
+        }
+        
+        option.ocupado {
+            color: var(--rojo);
+            background: #441111;
+        }
+
+        .btn-submit {
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+            margin-top: 25px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover { background: #b8962d; }
+
+        /* Modales de Administración */
+        .modal-login, .modal-admin-action {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 6000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .login-box {
+            background: var(--gris);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--gold);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+        .close-login {
+            position: absolute;
+            top: 10px; right: 15px;
+            color: white; font-size: 1.5rem; cursor: pointer;
+        }
+        #panelAdmin {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+        }
+        .admin-card {
+            background: var(--gris);
+            padding: 25px;
+            border-radius: 18px;
+            border: 1px solid var(--gold);
+            margin: 20px auto;
+        }
+        .btn-delay {
+            background: #333; color: white; border: 1px solid #555;
+            padding: 10px; font-size: 0.85rem; cursor: pointer; margin-top: 5px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-delay:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+        
+        .btn-view-turns { background: var(--violeta); color: white; margin-top: 20px; font-weight: bold; }
+        .btn-view-turns:hover { background: #8e44ad; }
+        
+        .btn-book-admin { background: var(--naranja); color: white; margin-top: 10px; font-weight: bold; }
+        .btn-book-admin:hover { background: #d35400; }
+
+        .btn-back { background: var(--azul); color: white; margin-top: 10px; font-weight: bold; }
+        .btn-back:hover { background: #2980b9; }
+        
+        .btn-logout { background: var(--rojo); color: white; margin-top: 10px; font-weight: bold; }
+        .btn-logout:hover { background: #cc3333; }
+        
+        .lista-turnos-admin { margin-top: 15px; background: #121212; padding: 12px; border-radius: 8px; max-height: 250px; overflow-y: auto; text-align: left; }
+        .turno-item { padding: 10px; border-bottom: 1px solid #222; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        
+        .tabla-turnos-global {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+        .tabla-turnos-global th, .tabla-turnos-global td {
+            padding: 8px;
+            border-bottom: 1px solid #333;
+        }
+        .tabla-turnos-global th {
+            color: var(--gold);
+            border-bottom: 2px solid var(--gold);
+        }
+        
+        .btn-aviso-ws {
+            background: var(--verde);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            width: auto;
+            margin-top: 0;
+        }
+        .btn-aviso-ws:hover { background: #1ebd54; }
+    </style>
+</head>
+<body>
+
+    <!-- Menú Superior Flotante Fuera de la Caja -->
+    <header id="top-nav" class="fixed top-4 right-4 z-40 hidden flex gap-3 text-xs tracking-wider uppercase font-semibold">
+        <button onclick="scrollToReserva()" id="navReservar" class="bg-black/80 text-[#d4af37] border border-yellow-600/40 px-4 py-2 rounded-full backdrop-blur-md hover:bg-yellow-600 hover:text-black transition shadow-lg">
+            Reservar
+        </button>
+        <button onclick="abrirModalLogin()" id="btnAccesoNav" class="bg-black/80 text-gray-300 border border-gray-700 px-4 py-2 rounded-full backdrop-blur-md hover:text-[#d4af37] hover:border-yellow-600/40 transition shadow-lg">
+            Acceso
+        </button>
+    </header>
+
+    <!-- Splash Screen  botón intercativo que se muestra antes de cargar la página -->
+    <div id="splash-screen">
+        <div id="clipper-btn" class="flex flex-col items-center cursor-pointer" role="button" tabindex="0">
+            <svg class="clipper-icon mb-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19,10V7H15V3H13V7H11V3H9V7H5V10C5,12.76 7.24,15 10,15H14C16.76,15 19,12.76 19,10M7,10V9H17V10C17,11.66 15.66,13 14,13H10C8.34,13 7,11.66 7,10M17,17V16H7V17C7,18.66 8.34,20 10,20V22H14V20C15.66,20 17,18.66 17,17Z" />
+            </svg>
+            <span class="cinzel text-[#d4af37] tracking-widest text-sm animate-pulse">Toca para comenzar</span>
+        </div>
+    </div>
+
+    <!-- Contenido Principal Vista Pública -->
+    <div id="main-content">
+        <div id="vistaPublica">
+            <h1 class="cinzel text-4xl font-bold text-[#d4af37] mb-2">Kevin</h1>
+            <p class="text-sm tracking-[0.3em] text-gray-400 uppercase mb-6">Barbería </p>
+            
+            <div class="w-24 h-[1px] bg-yellow-600 mx-auto mb-6"></div>
+
+            <div class="space-y-4 mb-8">
+                <p class="text-gray-200 text-sm italic">"Cortes Clásicos y Modernos con la mejor atención."</p>
+                <div class="flex items-center justify-center gap-2 text-xs text-gray-400">
+                    <svg class="w-4 h-4 text-[#d4af37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>         
+                    Pilar, Buenos Aires
+                </div>
+            </div>
+
+            <!-- Servicios -->
+            <div class="mb-8">
+                <h3 class="cinzel text-lg text-[#d4af37] mb-4 tracking-widest uppercase">Nuestros Servicios</h3>
+         
+                <div class="space-y-3 text-left bg-black/40 p-4 rounded-xl border border-yellow-600/20 mb-6">
+                    <div class="flex justify-between border-b border-gray-800 pb-2">
+                        <span class="text-gray-200">Corte Clásico / Degradé</span>
+                        <span class="text-[#d4af37] font-bold">$18.000</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-800 pb-2">
+                        <span class="text-gray-200">Corte + Barba</span>
+                        <span class="text-[#d4af37] font-bold">$25.000</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-800 pb-2">
+                        <span class="text-gray-200">Claritos / Global desde</span>
+                        <span class="text-[#d4af37] font-bold">$50.000</span>
+                    </div>
+                </div>
+
+                <!-- Galería de Trabajos -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="gallery-container">
+                        <img src="foto1Barberia.jpeg" alt="Fade Clásico" class="corte-img" loading="lazy">
+                    </div>
+                    <div class="gallery-container">
+                        <img src="fadeConDiseno.webp" alt="Fade Moderno con Diseño" class="corte-img" loading="lazy">
+                    </div>
+                    <div class="gallery-container">
+                        <img src="corteEjecutivo.avif" alt="Corte Ejecutivo y Barba" class="corte-img" loading="lazy">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE AGENDAR TURNO -->
+            <div id="seccion-reserva" class="mt-10 pt-6 border-t border-yellow-600/30 text-left">
+                <h2 class="cinzel text-2xl text-center text-[#d4af37] mb-6 tracking-widest uppercase">Agendar Turno</h2>
+
+                <form id="formTurno">
+                    <label>Nombre del Cliente:</label>
+                    <input type="text" id="nombreCliente" placeholder="Ej: Juan Pérez" required>
+
+                    <label>Selecciona la Fecha:</label>
+                    <input type="date" id="fechaCita" required>
+                    
+                    <label>Selecciona el Horario:</label>
+                    <select id="horaCita" required>
+                        <option value="">-- Elige una hora --</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="10:30">10:30 AM</option>
+                        <option value="11:30">11:30 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="13:30">13:30 PM</option>
+                        <option value="14:00">14:00 PM</option>
+                        <option value="14:30">14:30 PM</option>
+                        <option value="15:00">15:00 PM</option>
+                        <option value="15:30">15:30 PM</option>
+                        <option value="16:00">16:00 PM</option>
+                        <option value="16:30">16:30 PM</option>
+                        <option value="17:00">17:00 PM</option>
+                        <option value="18:30">18:30 PM</option>
+                        <option value="19:00">19:00 PM</option>
+                        <option value="19:30">19:30 PM</option>
+                    </select>
+
+                    <label>¿Qué servicio quieres?</label>
+                    <select id="servicioCita" required>
+                        <option value="Corte de Pelo">Corte</option>
+                        <option value="Retoque de Color">Retoque de Raíces</option>
+                        <option value="Color Completo">Color Completo</option>
+                        <option value="Alisado">Alisado</option>            
+                        <option value="Keratina">Keratina</option>
+                    </select>
+
+                    <button type="submit" class="btn-submit">RESERVAR </button>
+                </form>
+            </div>
+     
+            <!-- Redes Sociales (Solo Instagram) -->
+             <!-- para poner solo un nombre de instagram seguido de .com/y agrego tal cual sin @]-->
+            <div class="flex justify-center gap-4 mt-8">
+                <a href="https://instagram.com/Keevin.ivan_" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.17.054 1.805.249 2.227.412.56.216.96.474 1.38.894.42.42.678.82.894 1.38.163.422.358 1.057.412 2.227.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.054 1.17-.249 1.805-.412 2.227-.216.56-.474.96-.894 1.38-.42.42-.82.678-1.38.894-.422.163-1.057.358-2.227.412-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.054-1.805-.249-2.227-.412-.56-.216-.96-.474-1.38-.894-.42-.42-.82-.678-.894-1.38-.163-.422-.358 1.057-.412-2.227-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.054-1.17.249-1.805.412-2.227.216-.56.474-.96.894-1.38.42-.42.82-.678 1.38-.894.422-.163 1.057-.358 2.227-.412 1.266-.058 1.646-.07 4.85-.07M12 0C8.741 0 8.333.014 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.132 5.775.072 7.053.014 8.333 0 8.741 0 12s.014 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126s1.384 1.078 2.126 1.384c.766.296 1.636.499 2.913.558C8.333 23.986 8.741 24 12 24s3.667-.014 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384s1.078-1.384 1.384-2.126c.296-.765.499-1.636.558-2.913.058-1.28.072-1.687.072-4.947s-.014-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126s-1.384-1.078-2.126-1.384c-.765-.296-1.636-.499-2.913-.558C15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- PANEL DE ADMINISTRACIÓN (NEW STYLE MAXIMA) -->
+        <section id="panelAdmin">
+            <div class="admin-card">
+                <h2 class="cinzel text-xl text-[#d4af37] text-center mb-1">Panel de Control</h2>
+                <p style="text-align: center; color: #aaa; font-size: 0.8rem; margin-bottom: 20px;">Gestión de demoras operativas en la agenda</p>
+                
+                <label>1. Selecciona la Fecha a Modificar:</label>
+                <input type="date" id="fechaAdmin" required>
+                
+                <label style="margin-top: 15px;">2. Desplazar horarios de esta fecha:</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" class="btn-delay" onclick="retrasarAgenda(5)">+5 MINUTOS</button>
+                    <button type="button" class="btn-delay" onclick="retrasarAgenda(10)">+10 MINUTOS</button>
+                    <button type="button" class="btn-delay" onclick="retrasarAgenda(20)">+20 MINUTOS</button>
+                    <button type="button" class="btn-delay" onclick="retrasarAgenda(30)">+30 MINUTOS</button>
+                </div>
+
+                <h3 style="margin-top: 25px; font-size: 0.9rem; color: var(--gold); text-align: left;">Turnos programados del día seleccionado:</h3>
+                <div class="lista-turnos-admin" id="contenedorTurnosDia">
+                    <p style="color: #666; text-align: center; font-size: 0.85rem;">Elige una fecha para listar los turnos...</p>
+                </div>
+
+                <button type="button" class="btn-view-turns" onclick="abrirModalVerTurnos()">Ver mis Turnos</button>
+                <button type="button" class="btn-book-admin" onclick="abrirModalAgendarAdmin()">Agendar Cita Manualmente</button>
+                <button type="button" class="btn-logout" style="background: var(--rojo);" onclick="abrirModalBorrarTurnos()">BORRAR CITAS</button>
+                <button type="button" class="btn-back" onclick="volverAPartePublica()">VOLVER ATRÁS</button>
+                <button type="button" class="btn-logout" onclick="cerrarSesionAdmin()">CERRAR SESIÓN</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL LOGIN ADMINISTRADOR -->
+    <div class="modal-login" id="modalLogin">
+        <div class="login-box">
+            <span class="close-login" onclick="cerrarModalLogin()">&times;</span>
+            <h2 class="cinzel text-xl text-[#d4af37] text-center mb-4">Acceso Administrador</h2>
+            <form id="formLoginAdmin">
+                <label>Usuario:</label>
+                <input type="text" id="usuarioAdmin" placeholder="Ingresa tu usuario" required>
+                
+                <label>Contraseña:</label>
+                <input type="password" id="passAdmin" placeholder="Ingresa tu clave" required>
+                
+                <button type="submit" class="btn-submit">INGRESAR AL PANEL</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AGENDAR CITA ADMIN -->
+    <div class="modal-admin-action" id="modalAgendarAdmin">
+        <div class="login-box">
+            <span class="close-login" onclick="cerrarModalAgendarAdmin()">&times;</span>
+            <h2 style="font-size: 1.3rem; color: var(--naranja); margin-bottom: 10px; text-align: center;">Agendar Turno Manual</h2>
+            <p style="color:#aaa; font-size:0.8rem; text-align:center; margin-bottom:15px;">El sistema validará de forma inteligente que los rangos de duración no se superpongan.</p>
+            
+            <form id="formAgendarAdmin">
+                <label>Nombre del Cliente:</label>
+                <input type="text" id="nombreAdminManual" placeholder="Nombre completo del cliente" required>
+
+                <label>Fecha del Turno:</label>
+                <input type="date" id="fechaAdminManual" required>
+
+                <label>Horario:</label>
+                <select id="horaAdminManual" required>
+                    <option value="">-- Elige una hora --</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="10:30">10:30 AM</option>
+                    <option value="11:30">11:30 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:30">13:30 PM</option>
+                    <option value="14:00">14:00 PM</option>
+                    <option value="14:30">14:30 PM</option>
+                    <option value="15:00">15:00 PM</option>
+                    <option value="15:30">15:30 PM</option>
+                    <option value="16:00">16:00 PM</option>
+                    <option value="16:30">16:30 PM</option>
+                    <option value="17:00">17:00 PM</option>
+                    <option value="18:30">18:30 PM</option>
+                    <option value="19:00">19:00 PM</option>
+                    <option value="19:30">19:30 PM</option>
+                </select>
+
+                <label>Servicio a realizar:</label>
+                <select id="servicioAdminManual" required>
+                    <option value="Cortes">Corte</option>
+                    <option value="RetoqueDeColor">Retoque de Raíces</option>
+                    <option value="Color">Color Completo</option>
+                    <option value="Alisado">Alisado</option>            
+                    <option value="Keratina">Keratina</option>
+                </select>
+
+                <button type="submit" style="background: var(--naranja); color: white; margin-top: 20px; font-weight: bold;">GUARDAR EN LA AGENDA</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL VER MIS TURNOS -->
+    <div class="modal-admin-action" id="modalVerTurnos">
+        <div class="login-box" style="max-width: 650px;">
+            <span class="close-login" onclick="cerrarModalVerTurnos()">&times;</span>
+            <h2 style="font-size: 1.3rem; color: var(--gold); margin-bottom: 15px; text-align: center;">Todos Mis Turnos</h2>
+            
+            <div style="max-height: 60vh; overflow-y: auto;">
+                <table class="tabla-turnos-global">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora Actual</th>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyTurnosGlobal"></tbody>
+                </table>
+            </div>
+            <button type="button" onclick="cerrarModalVerTurnos()" style="background:#444; margin-top:15px; font-weight: bold;">CERRAR LISTADO</button>
+        </div>
+    </div>
+
+    <!-- MODAL BORRAR TURNOS -->
+    <div class="modal-admin-action" id="modalBorrarTurnos">
+        <div class="login-box" style="max-width: 650px;">
+            <span class="close-login" onclick="cerrarModalBorrarTurnos()">&times;</span>
+            <h2 style="font-size: 1.3rem; color: var(--rojo); margin-bottom: 10px; text-align: center;">Eliminar Turnos de la Agenda</h2>
+            <p style="color:#aaa; font-size:0.8rem; text-align:center; margin-bottom:15px;">Al eliminar un turno, el horario quedará inmediatamente liberado para nuevos clientes.</p>
+            
+            <div style="max-height: 60vh; overflow-y: auto;">
+                <table class="tabla-turnos-global">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyTurnosBorrar"></tbody>
+                </table>
+            </div>
+            <button type="button" onclick="cerrarModalBorrarTurnos()" style="background:#444; margin-top:15px; font-weight: bold;">VOLVER AL PANEL</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL SPLASH Y NAVEGACIÓN -->
+    <script>
+        const splash = document.getElementById('splash-screen');
+        const clipperBtn = document.getElementById('clipper-btn');
+        const mainContent = document.getElementById('main-content');
+        const topNav = document.getElementById('top-nav');
+        const body = document.body;
+
+        function scrollToReserva() {
+            document.getElementById('seccion-reserva').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openApp() {
+            body.classList.add('bg-active');
+            splash.style.opacity = '0';
+            
+            setTimeout(() => {
+                splash.style.display = 'none';
+                mainContent.style.display = 'block';
+                topNav.classList.remove('hidden');
+                
+                requestAnimationFrame(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transform = 'scale(1)';
+                });
+            }, 600);
+        }
+
+        clipperBtn.addEventListener('click', openApp);
+        clipperBtn.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') openApp();
+        });
+    </script>
+
+    <!-- SCRIPT MODULE CON BASE DE DATOS FIREBASE Y MOTOR DE TURNOS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDcx832BXGV7E0Qwh-eIdhTdIKCoEIOEiY",
+            authDomain: "new-style-maxima.firebaseapp.com",
+            projectId: "new-style-maxima",
+            storageBucket: "new-style-maxima.firebasestorage.app",
+            messagingSenderId: "446712080706",
+            appId: "1:446712080706:web:5a81644c2935b0ba1f80db"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const MI_TELEFONO = "5491140866649"; // Reemplaza con tu número de WhatsApp
+        const fechasCerradasEspeciales = [];
+        let turnosExistentes = [];
+
+        // Escuchar Firebase en tiempo real
+        onSnapshot(collection(db, "turnos"), (snapshot) => {
+            turnosExistentes = snapshot.docs.map(documento => ({
+                id: documento.id,
+                ...documento.data()
+            }));
+            
+            actualizarHorarios();
+            
+            if (document.getElementById('panelAdmin').style.display === 'block') {
+                listarTurnosAdmin();
+                if (document.getElementById('modalBorrarTurnos').style.display === 'flex') {
+                    listarTurnosBorrar();
+                }
+                if (document.getElementById('modalVerTurnos').style.display === 'flex') {
+                    listarTurnosGlobales();
+                }
+            }
+        });
+
+        function obtenerDiaDeLaSemana(fechaTexto) {
+            const fecha = new Date(fechaTexto + 'T00:00:00');
+            return fecha.getDay();
+        }
+
+        function obtenerDuracionServicio(servicio) {
+            switch(servicio) {
+                case 'Cortes': return 25;
+                case 'RetoqueDeColor': return 60;
+                case 'Color': return 60;
+                case 'Alisado': return 90;
+                case 'Keratina': return 40;
+                default: return 30; 
+            }
+        }
+
+        function horaAMinutos(horaStr) {
+            const partes = horaStr.split(':');
+            return (parseInt(partes[0], 10) * 60) + parseInt(partes[1], 10);
+        }
+
+        function minutosAHora(minutosTotales) {
+            let horas = Math.floor(minutosTotales / 60);
+            let mins = minutosTotales % 60;
+            return `${horas.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+        }
+
+        function verificarSuperposicion(fecha, horaInicioStr, servicio) {
+            const nuevoInicio = horaAMinutos(horaInicioStr);
+            const nuevaDuracion = obtenerDuracionServicio(servicio);
+            const nuevoFin = nuevoInicio + nuevaDuracion;
+
+            for (let i = 0; i < turnosExistentes.length; i++) {
+                const t = turnosExistentes[i];
+                if (t.fecha === fecha) {
+                    const extInicio = horaAMinutos(t.horaActualizada);
+                    const extDuracion = obtenerDuracionServicio(t.servicio);
+                    const extFin = extInicio + extDuracion;
+
+                    if (Math.max(nuevoInicio, extInicio) < Math.min(nuevoFin, extFin)) {
+                        return t;
+                    }
+                }
+            }
+            return null;
+        }
+
+        const actualizarHorarios = () => {
+            const inputFecha = document.getElementById('fechaCita');
+            const fechaSeleccionada = inputFecha ? inputFecha.value : null;
+            const selectorHora = document.getElementById('horaCita');
+            
+            if (!fechaSeleccionada || !selectorHora) return;
+
+            const opciones = selectorHora.querySelectorAll('option');
+            const dia = obtenerDiaDeLaSemana(fechaSeleccionada);
+                
+            if (dia === 0) {
+                alert("Los Domingos Cerrado");
+                inputFecha.value = ""; 
+                return;
+            }
+
+            if (fechasCerradasEspeciales.includes(fechaSeleccionada)) {
+                alert("La barbería permanecerá cerrada este día.");
+                inputFecha.value = "";
+                return;
+            }
+            
+            opciones.forEach(opcion => {
+                if(opcion.value) {
+                    const minutosOpcion = horaAMinutos(opcion.value);
+                    
+                    const ocupado = turnosExistentes.find(t => {
+                        if(t.fecha === fechaSeleccionada) {
+                            const inicio = horaAMinutos(t.horaActualizada);
+                            const duracion = obtenerDuracionServicio(t.servicio);
+                            const fin = inicio + duracion;
+                            return (minutosOpcion >= inicio && minutosOpcion < fin);
+                        }
+                        return false;
+                    });
+                    
+                    if(ocupado) {
+                        opcion.innerText = `${opcion.value} - HORA OCUPADA`;
+                        opcion.classList.add('ocupado');
+                        opcion.disabled = true; 
+                    } else {
+                        opcion.innerText = opcion.value;
+                        opcion.classList.remove('ocupado');
+                        opcion.disabled = false;
+                    }
+                }
+            });
+        };
+
+        const fechaInputPublico = document.getElementById('fechaCita');
+        if (fechaInputPublico) {
+            fechaInputPublico.addEventListener('change', actualizarHorarios);
+            const hoy = new Date().toISOString().split('T')[0];
+            fechaInputPublico.min = hoy;
+        }
+
+        // Guardar Turno Público
+        document.getElementById('formTurno').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombreCliente').value.trim();
+            const fecha = document.getElementById('fechaCita').value;
+            const hora = document.getElementById('horaCita').value;
+            const servicio = document.getElementById('servicioCita').value;
+
+            if (!nombre || !fecha || !hora || !servicio) {
+                alert("Por favor, completa todos los campos.");
+                return;
+            }
+
+            const conflicto = verificarSuperposicion(fecha, hora, servicio);
+            if (conflicto) {
+                alert(`¡Lo sentimos! Ese horario está reservado. Por favor, selecciona otro.`);
+                actualizarHorarios(); 
+                return;
+            }
+
+            const nuevoTurno = { nombre, fecha, horaOriginal: hora, horaActualizada: hora, servicio };
+            
+            try {
+                await addDoc(collection(db, "turnos"), nuevoTurno);
+                
+                const mensaje = `Hola Kevin! Quiero agendar un turno:%0A*Nombre:* ${nombre}%0A*Fecha:* ${fecha}%0A*Hora:* ${hora}%0A*Servicio:* ${servicio}`;
+                const url = `https://wa.me/${MI_TELEFONO}?text=${mensaje}`;
+                window.open(url, '_blank');
+
+                document.getElementById('formTurno').reset();
+                alert("¡Turno registrado con éxito en el sistema!");
+            } catch (error) {
+                console.error("Error al guardar: ", error);
+                alert("Hubo un error de conexión al agendar. Intenta de nuevo.");
+            }
+        });
+
+        // Login Admin
+        document.getElementById('formLoginAdmin').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const usuario = document.getElementById('usuarioAdmin').value.trim();
+            const clave = document.getElementById('passAdmin').value.trim();
+
+            if (usuario === "Kevin" && clave === "1993") {
+                cerrarModalLogin();
+                document.getElementById('vistaPublica').style.display = 'none';
+                document.getElementById('panelAdmin').style.display = 'block';
+                document.getElementById('navReservar').style.display = 'none';
+                document.getElementById('btnAccesoNav').innerText = "Panel Admin Activo";
+                
+                const hoy = new Date().toISOString().split('T')[0];
+                document.getElementById('fechaAdmin').value = hoy;
+                listarTurnosAdmin();
+            } else {
+                alert("Usuario o Contraseña incorrectos.");
+            }
+        });
+
+        // Guardar Turno Manual Admin
+        document.getElementById('formAgendarAdmin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('nombreAdminManual').value.trim();
+            const fecha = document.getElementById('fechaAdminManual').value;
+            const hora = document.getElementById('horaAdminManual').value;
+            const servicio = document.getElementById('servicioAdminManual').value;
+
+            if (!nombre || !fecha || !hora || !servicio) {
+                alert("Por favor completa todos los campos.");
+                return;
+            }
+
+            const conflicto = verificarSuperposicion(fecha, hora, servicio);
+            if (conflicto) {
+                alert(`Conflicto de horario con la cita de ${conflicto.nombre} (${conflicto.horaActualizada} hs).`);
+                return;
+            }
+
+            const nuevoTurno = { nombre, fecha, horaOriginal: hora, horaActualizada: hora, servicio };
+            try {
+                await addDoc(collection(db, "turnos"), nuevoTurno);
+                alert("Turno guardado correctamente en la agenda.");
+                document.getElementById('formAgendarAdmin').reset();
+                cerrarModalAgendarAdmin();
+            } catch (err) {
+                alert("Error al guardar turno manual.");
+            }
+        });
+
+        function listarTurnosAdmin() {
+            const fechaSeleccionada = document.getElementById('fechaAdmin').value;
+            const contenedor = document.getElementById('contenedorTurnosDia');
+            if(!fechaSeleccionada) return;
+
+            const turnosDelDia = turnosExistentes.filter(t => t.fecha === fechaSeleccionada);
+            turnosDelDia.sort((a, b) => a.horaActualizada.localeCompare(b.horaActualizada));
+
+            if(turnosDelDia.length === 0) {
+                contenedor.innerHTML = '<p style="color: #666; text-align: center;">No hay turnos agendados para este día.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = '';
+            turnosDelDia.forEach(t => {
+                let botonAvisoHtml = '';
+                if(t.horaOriginal !== t.horaActualizada) {
+                    const msgAviso = `Hola ${t.nombre}, disculpe las molestias, su turno se ha corrido a las ${t.horaActualizada.replace(':', ' y ')} hs.`;
+                    const urlWha = `https://wa.me/?text=${encodeURIComponent(msgAviso)}`;
+                    botonAvisoHtml = `<a href="${urlWha}" target="_blank" class="btn-aviso-ws">AVISAR RETRASO</a>`;
+                }
+
+                contenedor.innerHTML += `
+                    <div class="turno-item">
+                        <span>
+                            <b>${t.horaActualizada} hs</b> 
+                            ${t.horaOriginal !== t.horaActualizada ? `<span style="color:#888; font-size:0.75rem;">(Orig: ${t.horaOriginal})</span>` : ''} 
+                            - ${t.nombre} (${t.servicio})
+                        </span>
+                        ${botonAvisoHtml}
+                    </div>`;
+            });
+        }
+
+        async function retrasarAgenda(minutosAdicionales) {
+            const fecha = document.getElementById('fechaAdmin').value;
+            if (!fecha) return alert("Selecciona una fecha primero.");
+
+            const turnosDelDia = turnosExistentes.filter(t => t.fecha === fecha);
+            if (turnosDelDia.length === 0) return alert("No hay turnos para retrasar hoy.");
+
+            for (let t of turnosDelDia) {
+                const minActuales = horaAMinutos(t.horaActualizada);
+                const nuevaHora = minutosAHora(minActuales + minutosAdicionales);
+                
+                const turnoRef = doc(db, "turnos", t.id);
+                await updateDoc(turnoRef, {
+                    horaActualizada: nuevaHora
+                });
+            }
+            alert(`Se han retrasado ${minutosAdicionales} minutos los turnos del día.`);
+        }
+
+        function listarTurnosGlobales() {
+            const tbody = document.getElementById('tbodyTurnosGlobal');
+            tbody.innerHTML = '';
+            const turnosOrdenados = [...turnosExistentes].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+            turnosOrdenados.forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${t.fecha}</td>
+                        <td>${t.horaActualizada}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.servicio}</td>
+                    </tr>`;
+            });
+        }
+
+        function listarTurnosBorrar() {
+            const tbody = document.getElementById('tbodyTurnosBorrar');
+            tbody.innerHTML = '';
+            const turnosOrdenados = [...turnosExistentes].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+            turnosOrdenados.forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${t.fecha}</td>
+                        <td>${t.horaActualizada}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.servicio}</td>
+                        <td><button onclick="eliminarTurnoFirebase('${t.id}')" style="background:var(--rojo); padding:4px 8px; font-size:0.75rem; border-radius:4px; border:none; cursor:pointer;">Eliminar</button></td>
+                    </tr>`;
+            });
+        }
+
+        async function eliminarTurnoFirebase(id) {
+            if(confirm("¿Seguro que deseas eliminar este turno? El horario quedará libre.")) {
+                await deleteDoc(doc(db, "turnos", id));
+            }
+        }
+
+        // Asignación de funciones globales para eventos HTML onclick
+        window.abrirModalLogin = () => {
+            if(document.getElementById('btnAccesoNav').innerText === "Panel Admin Activo") {
+                document.getElementById('vistaPublica').style.display = 'none';
+                document.getElementById('panelAdmin').style.display = 'block';
+            } else {
+                document.getElementById('modalLogin').style.display = 'flex';
+            }
+        };
+        window.cerrarModalLogin = () => { document.getElementById('modalLogin').style.display = 'none'; };
+        window.volverAPartePublica = () => {
+            document.getElementById('panelAdmin').style.display = 'none';
+            document.getElementById('vistaPublica').style.display = 'block';
+            document.getElementById('navReservar').style.display = 'inline-block';
+        };
+        window.cerrarSesionAdmin = () => {
+            window.volverAPartePublica();
+            document.getElementById('btnAccesoNav').innerText = "Acceso";
+        };
+        window.retrasarAgenda = retrasarAgenda;
+        window.abrirModalVerTurnos = () => { 
+            document.getElementById('modalVerTurnos').style.display = 'flex';
+            listarTurnosGlobales();
+        };
+        window.cerrarModalVerTurnos = () => { document.getElementById('modalVerTurnos').style.display = 'none'; };
+        window.abrirModalAgendarAdmin = () => { document.getElementById('modalAgendarAdmin').style.display = 'flex'; };
+        window.cerrarModalAgendarAdmin = () => { document.getElementById('modalAgendarAdmin').style.display = 'none'; };
+        window.abrirModalBorrarTurnos = () => { 
+            document.getElementById('modalBorrarTurnos').style.display = 'flex'; 
+            listarTurnosBorrar();
+        };
+        window.cerrarModalBorrarTurnos = () => { document.getElementById('modalBorrarTurnos').style.display = 'none'; };
+        window.eliminarTurnoFirebase = eliminarTurnoFirebase;
+        
+        document.getElementById('fechaAdmin').addEventListener('change', listarTurnosAdmin);
+    </script>
+</body>
+</html>
