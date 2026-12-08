@@ -917,7 +917,7 @@
         window.eliminarTurnoFirebase = eliminarTurnoFirebase;
         
         document.getElementById('fechaAdmin').addEventListener('change', listarTurnosAdmin);
-         <!-- REGISTRO DEL SERVICE WORKER PARA INSTALAR APP -->
+         //REGISTRO DEL SERVICE WORKER PARA INSTALAR APP
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./service-worker.js')
                 .then(() => console.log('App lista para instalar'))
