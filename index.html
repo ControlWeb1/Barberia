@@ -593,6 +593,28 @@
         clipperBtn.addEventListener('keypress', (e) => {
             if (e.key === 'Enter' || e.key === ' ') openApp();
         });
+        function abrirZoomFoto(imgElement) {
+        const modal = document.getElementById('modalZoomFoto');
+        const imgAmpliada = document.getElementById('imgAmpliada');
+        const titulo = document.getElementById('tituloZoomFoto');
+
+        imgAmpliada.src = imgElement.src;
+        imgAmpliada.classList.remove('super-zoom');
+        titulo.innerText = imgElement.alt || '';
+        modal.style.display = 'flex';
+        }
+
+        function alternarZoom(e) {
+        e.stopPropagation();
+        document.getElementById('imgAmpliada').classList.toggle('super-zoom');
+        }
+
+        function cerrarZoomFoto(e, forzar = false) {
+        if (forzar || e.target.id === 'modalZoomFoto') {
+        document.getElementById('modalZoomFoto').style.display = 'none';
+        document.getElementById('imgAmpliada').classList.remove('super-zoom');
+        }
+    }
     </script>
 
     <!-- SCRIPT MODULE CON BASE DE DATOS FIREBASE Y MOTOR DE TURNOS -->
