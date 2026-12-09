@@ -439,6 +439,14 @@
             </div>
         </section>
     </div>
+    
+    <!-- VISOR DE ZOOM PARA FOTOS -->
+    <div id="modalZoomFoto" onclick="cerrarZoomFoto(event)">
+    <span class="close-login" style="top: 20px; right: 25px; font-size: 2.2rem;" onclick="cerrarZoomFoto(event, true)">&times;</span>
+    <img id="imgAmpliada" src="" alt="Vista ampliada" onclick="alternarZoom(event)">
+    <p id="tituloZoomFoto" class="cinzel text-[#d4af37] mt-4 text-sm tracking-wider"></p>
+    <p class="text-gray-400 text-xs mt-1">Toca la imagen o pellizca con dos dedos para acercar</p>
+    </div>
 
     <!-- MODAL LOGIN ADMINISTRADOR -->
     <div class="modal-login" id="modalLogin">
