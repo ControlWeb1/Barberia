@@ -91,7 +91,37 @@
             border: 1px solid rgba(212, 175, 55, 0.3);
             aspect-ratio: 1 / 1;
             transition: border-color 0.3s, box-shadow 0.3s;
+            cursor : zoom-in; /*se agrega un cursor de zoom para indicar que la imagen se puede ampliar*/    
         }
+        #modalZoomFoto {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.94);
+        z-index: 7000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 1rem;
+        touch-action: pinch-zoom;
+        }
+
+        #imgAmpliada {
+        max-width: 95vw;
+        max-height: 78vh;
+        border-radius: 14px;
+        border: 1px solid var(--gold);
+        object-fit: contain;
+        transition: transform 0.25s ease;
+        cursor: zoom-in;
+        touch-action: pinch-zoom;
+        }
+
+        #imgAmpliada.super-zoom {
+        transform: scale(1.75);
+        cursor: zoom-out;
+        }
+
 
         .corte-img {
             width: 100%;
