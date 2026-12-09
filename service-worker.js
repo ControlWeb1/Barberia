@@ -1,25 +1,25 @@
-const CACHE_NAME = 'barberia-kevin-v1';
-const ASSETS = [
-  './index.html',
-  './logo.jpg',
-  './fotoPortada.jpeg',
-  './foto1barberia.jpeg',
-  './fadeConDiseno.webp',
-  './corteEjecutivo.avif'
-];
+const CACHE_NAME = 'barberia-kevin-v2';
 
 self.addEventListener('install', (e) => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
 });
 
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
-    })
+    fetch(e.request)
+      .then((res) => {
+        const resClone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
