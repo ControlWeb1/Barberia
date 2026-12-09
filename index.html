@@ -93,7 +93,7 @@
             transition: border-color 0.3s, box-shadow 0.3s;
             cursor : zoom-in; /*se agrega un cursor de zoom para indicar que la imagen se puede ampliar*/    
         }
-        #modalZoomFoto {
+         #modalZoomFoto {
         display: none;
         position: fixed;
         inset: 0;
@@ -103,7 +103,8 @@
         align-items: center;
         flex-direction: column;
         padding: 1rem;
-        touch-action: pinch-zoom;
+        overflow: auto;
+        touch-action: pan-x pan-y pinch-zoom;
         }
 
         #imgAmpliada {
@@ -114,14 +115,13 @@
         object-fit: contain;
         transition: transform 0.25s ease;
         cursor: zoom-in;
-        touch-action: pinch-zoom;
+        touch-action: pan-x pan-y pinch-zoom;
         }
 
         #imgAmpliada.super-zoom {
-        transform: scale(1.75);
+        transform: scale(1.8);
         cursor: zoom-out;
         }
-
 
         .corte-img {
             width: 100%;
